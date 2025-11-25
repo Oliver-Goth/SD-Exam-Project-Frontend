@@ -1,0 +1,14 @@
+.layout-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.content-wrapper {
+  display: flex;
+  width: 100%;
+}
+
+.content {
+  padding: 10px;
+  max-width: calc(100% - 250px);
+}
