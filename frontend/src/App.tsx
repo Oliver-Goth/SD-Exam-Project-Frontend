@@ -19,7 +19,7 @@ function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/create-user" element={<CreateUser />} />
             <Route path="/payment" element={<Payment />} />
-            <Route path="/specific-restaurant" element={<SpecificRestaurant />} />
+            <Route path="/specific-restaurant/:id" element={<SpecificRestaurant />} />
             <Route path="/menu" element={<Menu />} />
             <Route path="/tracking" element={<Tracking />} />
           </Routes>
