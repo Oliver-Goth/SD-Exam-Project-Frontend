@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Checkbox,
   Slider,
@@ -11,11 +11,24 @@ import {
 
 initializeIcons();
 
-const menuItems = [
-  { id: 1, name: 'Pizza Hut', img: 'https://via.placeholder.com/40' },
-  { id: 2, name: 'McDonalds', img: 'https://via.placeholder.com/40' },
-  { id: 3, name: 'Lucky Sushi', img: 'https://via.placeholder.com/40' },
-];
+type MenuItem = {
+  id: number;
+  name: string;
+  price?: number;
+};
+
+type Restaurant = {
+  id: number;
+  name: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  active?: boolean;
+  menuItems?: MenuItem[];
+};
+
+// default placeholder while loading / if no image provided
+const placeholderImg = 'https://via.placeholder.com/40';
 
 const dietaryOptions = [
   { id: 'vegan', label: 'Vegan' },
@@ -34,6 +47,105 @@ export default function MainMenu() {
     glutenfree: false,
     halal: false,
   });
+
+  const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function fetchRestaurants() {
+      setLoading(true);
+      setError(null);
+
+      const savedAuth = sessionStorage.getItem('basicAuthHeader');
+
+      const doFetch = async (authHeader?: string) => {
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (authHeader) headers['Authorization'] = authHeader;
+
+        try {
+          const res = await fetch('/api/restaurants', { headers });
+          if (res.status === 401) {
+            return { status: 401 } as const;
+          }
+          if (!res.ok) {
+            const txt = await res.text();
+            return { status: res.status, body: txt } as const;
+          }
+
+          const contentType = (res.headers.get('content-type') || '').toLowerCase();
+          if (contentType.includes('application/json')) {
+            const data = (await res.json()) as Restaurant[];
+            return { status: 200, data } as const;
+          }
+
+          // If server returned something that's not JSON (HTML, plain text), read it
+          const txt = await res.text();
+          // try to salvage JSON if possible
+          try {
+            const data = JSON.parse(txt) as Restaurant[];
+            return { status: 200, data } as const;
+          } catch {
+            return { status: 200, body: txt } as const;
+          }
+        } catch (e: any) {
+          return { status: 0, error: e?.message ?? String(e) } as const;
+        }
+      };
+
+      let attempt = await doFetch(savedAuth ?? undefined);
+
+      if (attempt.status === 401) {
+        const user = window.prompt('Enter API username:');
+        if (!user) {
+          setError('Authentication required');
+          setLoading(false);
+          return;
+        }
+        const pass = window.prompt('Enter API password:');
+        if (!pass) {
+          setError('Authentication required');
+          setLoading(false);
+          return;
+        }
+        const header = 'Basic ' + btoa(`${user}:${pass}`);
+        sessionStorage.setItem('basicAuthHeader', header);
+        attempt = await doFetch(header);
+      }
+
+      if (!mounted) return;
+
+      if (attempt.status === 200) {
+        if ((attempt as any).data) {
+          setRestaurants(attempt.data ?? []);
+          setError(null);
+        } else {
+          // server returned 200 but non-JSON body
+          const body = String((attempt as any).body ?? '').trim();
+          setRestaurants([]);
+          setError(
+            body
+              ? `Server returned non-JSON response. First 200 chars: ${body.slice(0, 200)}`
+              : 'Server returned 200 with empty/non-JSON body.'
+          );
+        }
+      } else if (attempt.status === 0) {
+        setError(`Network error: ${attempt.error}`);
+      } else {
+        setError(`Request failed (${attempt.status}): ${String((attempt as any).body ?? '')}`);
+      }
+
+      setLoading(false);
+    }
+
+    fetchRestaurants();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#ffffff', fontFamily: 'Segoe UI, sans-serif' }}>
@@ -122,9 +234,15 @@ export default function MainMenu() {
             </div>
 
             <Stack tokens={{ childrenGap: 16 }}>
-              {menuItems.map((item) => (
+              {loading && <div>Loading restaurants...</div>}
+              {error && <div style={{ color: 'red' }}>{error}</div>}
+              {!loading && !error && restaurants.length === 0 && (
+                <div>No restaurants available.</div>
+              )}
+
+              {restaurants.map((r) => (
                 <div
-                  key={item.id}
+                  key={r.id}
                   style={{
                     display: 'flex',
                     justifyContent: 'space-between',
@@ -137,13 +255,18 @@ export default function MainMenu() {
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                     <img
-                      src={item.img}
-                      alt={item.name}
+                      src={placeholderImg}
+                      alt={r.name}
                       style={{ width: 40, height: 40, borderRadius: '50%' }}
                     />
-                    <span style={{ fontSize: '1rem', fontWeight: 500 }}>{item.name}</span>
+                    <div>
+                      <div style={{ fontSize: '1rem', fontWeight: 500 }}>{r.name}</div>
+                      {r.address && (
+                        <div style={{ fontSize: '0.85rem', color: '#666' }}>{r.address}</div>
+                      )}
+                    </div>
                   </div>
-                  <Checkbox />
+                  <Checkbox checked={!!r.active} label={r.active ? 'Open' : 'Closed'} />
                 </div>
               ))}
             </Stack>
