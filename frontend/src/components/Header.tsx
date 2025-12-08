@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { PrimaryButton, Panel, PanelType, } from '@fluentui/react';
+import { useNavigate } from "react-router-dom";
 
 export default function Header() {
   const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const nav = useNavigate();
 
   return (
     <div>
@@ -17,7 +19,17 @@ export default function Header() {
             backgroundColor: "#617073",
             }}
         >
-            <h1 style={{ fontSize: '2rem', fontWeight: 'bold' }}>MTOGO</h1>
+            <h1
+                style={{
+                    fontSize: '2rem',
+                    fontWeight: 'bold',
+                    cursor: 'pointer', 
+                    margin: 0
+                }} onClick={() => nav('/')}
+            >
+            MTOGO
+            </h1>
+
             <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, opacity: 0.9 }}>
                 <span className="material-icons">location_on</span>

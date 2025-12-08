@@ -6,7 +6,10 @@ import Payment from './pages/Payment/Payment';
 import LoginPage from './pages/LoginPage/LoginPage';
 import MainPage from './pages/MainPage/MainPage';
 import SpecificRestaurant from './pages/SpecificResturant/SpecificResturant';
+import Admin from './pages/Admin/Admin';
 import Header from './components/Header';
+import RequireAuth from './components/RequireAuth';
+
 
 function App() {
   return (
@@ -15,13 +18,16 @@ function App() {
       <div className="content-wrapper">
         <div className='content'>
           <Routes>
-            <Route path="/" element={<MainPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/create-user" element={<CreateUser />} />
-            <Route path="/payment" element={<Payment />} />
-            <Route path="/specific-restaurant" element={<SpecificRestaurant />} />
-            <Route path="/menu" element={<Menu />} />
-            <Route path="/tracking" element={<Tracking />} />
+
+            {/* Protected routes: require login for all other pages */}
+            <Route path="/" element={<RequireAuth><MainPage /></RequireAuth>} />
+            <Route path="/payment" element={<RequireAuth><Payment /></RequireAuth>} />
+            <Route path="/specific-restaurant/:id" element={<RequireAuth><SpecificRestaurant /></RequireAuth>} />
+            <Route path="/menu" element={<RequireAuth><Menu /></RequireAuth>} />
+            <Route path="/tracking" element={<RequireAuth><Tracking /></RequireAuth>} />
+            <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
           </Routes>
         </div>
       </div>

@@ -1,7 +1,34 @@
 import { Text, Card } from "@fluentui/react-components";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import MenuLines from "./components/MenuLines";
+import { getMenuItemsByRestaurant } from "../../services/MenuItems";
+import type { MenuItem } from "../../entities/MenuItemsEntity";
+import { getRestaurantById } from "../../services/Restaurants";
 
 export default function SpecificRestaurant() {
+  const { id } = useParams(); // restaurant id from route
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [restaurantName, setRestaurantName] = useState<string>("");
+
+  useEffect(() => {
+    if (!id) return;
+
+    getMenuItemsByRestaurant(Number(id))
+      .then(setMenuItems)
+      .catch(console.error);
+  }, [id]);
+
+
+  useEffect(() => {
+
+    if (!id) return;
+    getRestaurantById(Number(id))
+      .then((restaurant) => setRestaurantName(restaurant.name))
+      .catch(console.error);
+  }, [id]);
+
+
   return (
     <div
       style={{
@@ -42,11 +69,12 @@ export default function SpecificRestaurant() {
           }}
         >
           <Text weight="semibold" size={600} style={{ textAlign: "left" }}>
-            Menu
+            {restaurantName}
           </Text>
-          <br></br>
+          <br />
 
-          <MenuLines />
+          {/* Pass menuItems as prop */}
+          <MenuLines menuItems={menuItems} />
         </Card>
       </main>
     </div>

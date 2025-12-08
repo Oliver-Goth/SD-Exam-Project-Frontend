@@ -1,32 +1,19 @@
 import { Card, Text, Button } from "@fluentui/react-components";
 import FavoriteStar from "./Favourite";
 import { Add16Regular } from "@fluentui/react-icons";
+import type { MenuItem } from "../../../entities/MenuItemsEntity";
 
-export default function MenuLines() {
-  const starters = [
-    {
-      title: "Nr. 1 – Margherita",
-      description: "Classic pizza with tomato, mozzarella, and fresh basil",
-    },
-    {
-      title: "Nr. 2 – Caesar Salad",
-      description: "Romaine lettuce, parmesan, croutons, and Caesar dressing",
-    },
-    {
-      title: "Nr. 3 – Garlic Bread",
-      description: "Toasted bread with garlic butter and herbs",
-    },
-    {
-      title: "Nr. 4 – Tomato Soup",
-      description: "Creamy tomato soup served with a side of bread",
-    },
-  ];
+type Props = {
+  menuItems: MenuItem[];
+};
 
+export default function MenuLines({ menuItems }: Props) {
+  
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-      {starters.map((item, index) => (
+      {menuItems.map((item) => (
         <Card
-          key={index}
+          key={item.id}
           style={{
             width: "100%",
             padding: "1.5rem",
@@ -36,25 +23,25 @@ export default function MenuLines() {
             display: "flex",
             flexDirection: "column",
             gap: "0.5rem",
-            position: "relative", // allows top-right positioning
+            position: "relative",
           }}
         >
           {/* Top-right actions */}
           <div
             style={{
               position: "absolute",
-              bottom: "1rem", // move to bottom
+              bottom: "1rem",
               right: "1rem",
               display: "flex",
               gap: "0.5rem",
-              alignItems: "center", // vertical alignment of icons
+              alignItems: "center",
             }}
           >
             <FavoriteStar />
             <Button
               appearance="subtle"
               icon={<Add16Regular />}
-              onClick={() => console.log(`Added ${item.title} to cart`)}
+              onClick={() => console.log(`Added ${item.name} to cart`)}
               aria-label="Add item"
               style={{ padding: 0 }}
             />
@@ -62,7 +49,7 @@ export default function MenuLines() {
 
           {/* Card content */}
           <Text weight="semibold" size={500}>
-            {item.title}
+            {item.name}
           </Text>
           <Text size={200} style={{ color: "#555" }}>
             {item.description}

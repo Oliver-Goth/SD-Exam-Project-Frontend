@@ -1,4 +1,10 @@
-import { useState } from 'react';
+import { getAllRestaurants } from "../../services/Restaurants";
+import type { Restaurant } from "../../entities/RestaurantEntity";
+import { useState, useEffect } from 'react';
+import { useNavigate } from "react-router-dom";
+
+
+
 import {
   Checkbox,
   Slider,
@@ -11,33 +17,45 @@ import {
 
 initializeIcons();
 
-const menuItems = [
-  { id: 1, name: 'Pizza Hut', img: 'https://via.placeholder.com/40' },
-  { id: 2, name: 'McDonalds', img: 'https://via.placeholder.com/40' },
-  { id: 3, name: 'Lucky Sushi', img: 'https://via.placeholder.com/40' },
-];
-
 const dietaryOptions = [
   { id: 'vegan', label: 'Vegan' },
   { id: 'glutenfree', label: 'Gluten-Free' },
   { id: 'halal', label: 'Halal' },
 ];
 
+const images = [
+  'https://via.placeholder.com/40',
+  'https://via.placeholder.com/40/FF0000',
+  'https://via.placeholder.com/40/00FF00',
+  'https://via.placeholder.com/40/0000FF',
+];
+
 export default function MainMenu() {
+
+  const nav = useNavigate();
+  
+  const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [price, setPrice] = useState(75);
   const [priceOption, setPriceOption] = useState<'all' | 'below' | 'above'>('all');
-
   const [rating, setRating] = useState<number>(0);
-
+  
   const [dietary, setDietary] = useState<Record<string, boolean>>({
     vegan: false,
     glutenfree: false,
     halal: false,
   });
 
+  useEffect(() => {
+    getAllRestaurants()
+      .then((data: Restaurant[]) => {
+        setRestaurants(data);
+      })
+      .catch((err) => console.error(err));
+  }, []);
+
+  // Style and layout
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#ffffff', fontFamily: 'Segoe UI, sans-serif' }}>
-      {/* Header provided globally */}
       <main style={{ padding: 32 }}>
         <div style={{ display: 'flex', gap: 32 }}>
           <aside
@@ -101,9 +119,7 @@ export default function MainMenu() {
                       key={d.id}
                       label={d.label}
                       checked={dietary[d.id]}
-                      onChange={(_, checked) =>
-                        setDietary({ ...dietary, [d.id]: checked ?? false })
-                      }
+                      onChange={(_, checked) => setDietary({ ...dietary, [d.id]: checked ?? false })}
                     />
                   ))}
                 </Stack>
@@ -122,9 +138,10 @@ export default function MainMenu() {
             </div>
 
             <Stack tokens={{ childrenGap: 16 }}>
-              {menuItems.map((item) => (
+              {restaurants.map((item, index) => (
                 <div
                   key={item.id}
+                  onClick={() => nav(`/specific-restaurant/${item.id}`)} 
                   style={{
                     display: 'flex',
                     justifyContent: 'space-between',
@@ -133,15 +150,18 @@ export default function MainMenu() {
                     backgroundColor: '#f0f0f0',
                     borderRadius: 8,
                     boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
+                    cursor: "pointer" // ✅ optional but helpful
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                     <img
-                      src={item.img}
+                      src={images[index % images.length]}
                       alt={item.name}
                       style={{ width: 40, height: 40, borderRadius: '50%' }}
                     />
-                    <span style={{ fontSize: '1rem', fontWeight: 500 }}>{item.name}</span>
+                    <span style={{ fontSize: '1rem', fontWeight: 500 }}>
+                      {item.name} - {item.address}
+                    </span>
                   </div>
                   <Checkbox />
                 </div>
